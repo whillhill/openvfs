@@ -2,14 +2,14 @@
 
 import os
 
-from openvfs import MindMarkClient
+from openvfs import OpenVFS
 
 
 def main() -> int:
     if not os.getenv("TOS_ACCESS_KEY") or not os.getenv("TOS_SECRET_KEY"):
         print("请设置 TOS_ACCESS_KEY 和 TOS_SECRET_KEY 环境变量")
         return 1
-    MindMarkClient()
+    OpenVFS()
     print("OpenVFS 客户端已初始化")
     print("示例: client.create('openvfs://resources/demo/readme.md', '# Demo')")
     return 0

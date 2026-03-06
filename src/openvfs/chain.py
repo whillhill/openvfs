@@ -47,7 +47,7 @@ def _format_block(
     return content.strip() + "\n\n"
 
 
-class DocChain:
+class DocumentBuilder:
     """链式文档构建与读取。"""
 
     def __init__(self, client: Any, path_parts: list[str], doc_name: str = "") -> None:
@@ -67,12 +67,12 @@ class DocChain:
         p = self._uri_path()
         return f"{SCHEME}://{p}" if p else f"{SCHEME}://"
 
-    def path(self, *parts: str) -> DocChain:
+    def path(self, *parts: str) -> DocumentBuilder:
         """追加资源路径（可多次调用）。"""
         self._path_parts.extend(str(p).strip("/") for p in parts if str(p).strip())
         return self
 
-    def doc(self, name: str) -> DocChain:
+    def doc(self, name: str) -> DocumentBuilder:
         """指定文档名（自动补 .md）。"""
         self._doc_name = name.strip()
         return self
@@ -82,7 +82,7 @@ class DocChain:
         text: str,
         level: int = 2,
         **attrs: str,
-    ) -> DocChain:
+    ) -> DocumentBuilder:
         """添加标题，可带属性 {#k=v}。"""
         attrs_dict = {k: v for k, v in attrs.items() if v is not None}
         line = f"{'#' * level} {text}{_format_attrs(attrs_dict)}\n"
@@ -96,26 +96,26 @@ class DocChain:
         lang: str | None = None,
         link_text: str | None = None,
         **block_attrs: Any,
-    ) -> DocChain:
+    ) -> DocumentBuilder:
         """添加内容块。type: text | code | json | link。block_attrs 写入块前注释。"""
         comment = _block_comment_attrs(block_attrs)
         body = _format_block(content, block_type=type, lang=lang, link_text=link_text)
         self._buffer.append(comment + body)
         return self
 
-    def text(self, content: str, **block_attrs: Any) -> DocChain:
+    def text(self, content: str, **block_attrs: Any) -> DocumentBuilder:
         """添加文本块。"""
         return self.block(content, type="text", **block_attrs)
 
-    def code(self, content: str, lang: str = "", **block_attrs: Any) -> DocChain:
+    def code(self, content: str, lang: str = "", **block_attrs: Any) -> DocumentBuilder:
         """添加代码块。"""
         return self.block(content, type="code", lang=lang, **block_attrs)
 
-    def json_block(self, content: str, **block_attrs: Any) -> DocChain:
+    def json_block(self, content: str, **block_attrs: Any) -> DocumentBuilder:
         """添加 JSON 块。"""
         return self.block(content, type="json", **block_attrs)
 
-    def link(self, url: str, text: str | None = None, **block_attrs: Any) -> DocChain:
+    def link(self, url: str, text: str | None = None, **block_attrs: Any) -> DocumentBuilder:
         """添加链接块。"""
         return self.block(url, type="link", link_text=text, **block_attrs)
 
@@ -123,7 +123,7 @@ class DocChain:
         """返回当前 buffer 拼接内容。"""
         return "".join(self._buffer).rstrip() + "\n"
 
-    def write(self, overwrite: bool = False) -> DocChain:
+    def write(self, overwrite: bool = False) -> DocumentBuilder:
         """写入 TOS。若 overwrite 则覆盖，否则与已有内容拼接。"""
         uri = self._uri()
         body = self.build()
