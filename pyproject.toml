@@ -1,14 +1,14 @@
 [project]
 name = "openvfs"
 version = "0.1.3"
-description = "Agent 专用 Markdown 虚拟文件系统"
+description = "openvfs"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
 authors = [
     { name = "OpenVFS Contributors" }
 ]
-keywords = ["markdown", "vfs", "agent", "tos", "storage", "volcengine"]
+keywords = ["markdown", "vfs", "agent", "store", "storage", "middleware"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
@@ -21,7 +21,7 @@ classifiers = [
     "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 dependencies = [
-    "tos>=2.6.0",
+    "py-key-value-aio[s3]>=0.4.4",
 ]
 
 [project.optional-dependencies]
@@ -41,9 +41,4 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["src/openvfs"]
 
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-filterwarnings = [
-    "ignore::SyntaxWarning:tos.utils",
-    "ignore::DeprecationWarning:tos",
-]
+
